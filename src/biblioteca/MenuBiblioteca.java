@@ -37,8 +37,9 @@ public class MenuBiblioteca {
                 case 4 -> devolver();
                 case 5 -> registrarExtravio();
                 case 6 -> darBaixaNosExtraviados();
+                case 7 -> exibirSituacao();
                 case 0 -> System.out.println("Ate logo!");
-                default -> System.out.println("Opcao invalida: escolha de 0 a 6.");
+                default -> System.out.println("Opcao invalida: escolha de 0 a 7.");
             }
         } while (opcao != 0);
     }
@@ -52,6 +53,7 @@ public class MenuBiblioteca {
         System.out.println("4 - Devolver item");
         System.out.println("5 - Registrar extravio");
         System.out.println("6 - Dar baixa nos extraviados");
+        System.out.println("7 - Situacao do acervo");
         System.out.println("0 - Sair");
         System.out.print("Opcao: ");
     }
@@ -122,6 +124,18 @@ public class MenuBiblioteca {
         int removidos = acervo.removerExtraviados();
         System.out.println("Baixa concluida: " + removidos + " item(ns) removido(s)");
         System.out.println("Itens no acervo: " + acervo.tamanho());
+    }
+
+    // desafio-06: a situacao do acervo, com os dois metodos do desafio-05.
+    private void exibirSituacao() {
+        Map<StatusItem, Integer> contagem = acervo.contarPorStatus();
+        for (StatusItem status : StatusItem.values()) {
+            System.out.println(status.getDescricao() + ": " + contagem.get(status));
+        }
+        System.out.println("Itens disponiveis:");
+        for (ItemAcervo item : acervo.listarDisponiveis()) {
+            System.out.println("- " + item);
+        }
     }
 
     // EXERCICIO INDIVIDUAL (Aula 6): o segundo null da Aula 5 vira excecao.

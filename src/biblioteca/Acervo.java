@@ -22,6 +22,9 @@ public class Acervo {
 
     // ----- INSERIR E REMOVER: o que o vetor nunca soube fazer -----
     public void adicionar(ItemAcervo item) {
+        if (contem(item)) {
+            throw new IllegalArgumentException("Item ja existe no acervo: " + item);
+        }
         itens.add(item); // a lista cresce sozinha
     }
 
@@ -134,6 +137,9 @@ public class Acervo {
     // ----- CONTAGEM POR STATUS -----
     public Map<StatusItem, Integer> contarPorStatus() {
         Map<StatusItem, Integer> contagem = new HashMap<>();
+        for (StatusItem status : StatusItem.values()) {
+            contagem.put(status, 0);
+        }
 
         for (ItemAcervo item : itens) {
             StatusItem status = item.getStatus();

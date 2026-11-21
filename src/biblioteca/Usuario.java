@@ -9,6 +9,12 @@ public class Usuario {
     private String email;
 
     public Usuario(String nome, String matricula) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome obrigatorio");
+        }
+        if (matricula == null || matricula.isBlank()) {
+            throw new IllegalArgumentException("Matricula obrigatoria");
+        }
         this.nome = nome;
         this.matricula = matricula;
     }

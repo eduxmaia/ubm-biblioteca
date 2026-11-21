@@ -48,6 +48,20 @@ public class Principal {
             System.out.println("Itens criados: " + ItemAcervo.getTotalItens());
         }
 
+        try {
+            new Usuario("Usuario Sem Matricula", "", "Direito");
+            System.out.println("Esta linha nunca e impressa");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Cadastro recusado: " + e.getMessage());
+        }
+
+        try {
+            acervo.adicionar(new Livro("Dom Casmurro", "Machado de Assis", 1899));
+            System.out.println("Esta linha nunca e impressa");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Cadastro recusado: " + e.getMessage());
+        }
+
         // ----- EXCECOES PROPRIAS: o spoiler da Aula 5, agora de verdade -----
         System.out.println("=== Emprestimos pelo acervo ===");
         try {
