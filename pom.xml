@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Aula 9: o POM (Project Object Model) e a DESCRICAO do projeto.
+  Nao diz COMO compilar, testar e empacotar: diz O QUE o projeto e.
+  O COMO o Maven ja sabe - e a "convencao sobre configuracao":
+  codigo em src/main/java, testes em src/test/java, saida em target/.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- As COORDENADAS: o "endereco" unico deste projeto no mundo Maven.
+         groupId = quem faz (dominio invertido), artifactId = o que e,
+         version = qual versao. SNAPSHOT: versao ainda em desenvolvimento. -->
+    <groupId>br.edu.ubm</groupId>
+    <artifactId>ubm-biblioteca</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>UBM Biblioteca</name>
+
+    <properties>
+        <!-- Substitui o "javac -encoding UTF-8" que digitavamos a mao. -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- Compila para o Java 25: a linguagem E a biblioteca do Java 25. -->
+        <maven.compiler.release>25</maven.compiler.release>
+    </properties>
+
+    <!-- O BOM (Bill of Materials) do JUnit fixa, em UM lugar, a versao de
+         todas as pecas do JUnit. Por isso a dependencia abaixo vem sem versao. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.junit</groupId>
+                <artifactId>junit-bom</artifactId>
+                <version>6.1.3</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- JUnit Jupiter: as anotacoes (@Test...) e as assercoes (assertEquals...).
+             scope test: so existe para src/test/java; NAO entra no .jar. -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Compilador: versao fixada para o build sair igual em qualquer maquina. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.0</version>
+            </plugin>
+            <!-- Surefire: e ele que ENCONTRA e EXECUTA os testes na fase test.
+                 Se um teste falhar, o build para aqui - e o .jar nao e gerado. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+            </plugin>
+            <!-- Empacotador: escreve no manifesto do .jar qual classe tem o main.
+                 E isso que permite "java -jar" sem dizer a classe. O petshop
+                 viaja dentro do .jar, mas so a biblioteca e o ponto de entrada. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>biblioteca.Principal</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
