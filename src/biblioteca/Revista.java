@@ -27,6 +27,12 @@ public class Revista extends ItemAcervo {
         return "Revista";
     }
 
+    // Aula 7: edicao;periodicidade
+    @Override
+    public String camposDaLinha() {
+        return edicao + SEPARADOR + periodicidade;
+    }
+
     @Override
     public void exibirFicha() {
         super.exibirFicha();

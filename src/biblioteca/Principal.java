@@ -1,5 +1,8 @@
 package biblioteca;
 
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -7,7 +10,39 @@ public class Principal {
 
     public static void main(String[] args) {
 
-        // ----- O CENARIO: os mesmos itens e usuarios da Aula 5 -----
+        // Aula 7: o acervo mora em um arquivo, relativo a pasta do projeto.
+        // Path.of monta o caminho com o separador do sistema (\ ou /).
+        RepositorioAcervo repositorio = new RepositorioAcervo(Path.of("dados", "acervo.csv"));
+
+        Acervo acervo = carregarOuCriar(repositorio);
+        Map<String, Usuario> usuarios = criarUsuarios();
+
+        // ----- O MENU: daqui em diante, quem conduz e o usuario -----
+        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios, repositorio);
+        menu.executar();
+    }
+
+    // Se ja existe arquivo, o sistema LEMBRA: carrega o que foi salvo.
+    // Se nao existe (primeira execucao) ou nao pode ser lido, comeca do zero.
+    private static Acervo carregarOuCriar(RepositorioAcervo repositorio) {
+        if (repositorio.existe()) {
+            try {
+                Acervo acervo = repositorio.carregar();
+                System.out.println("Acervo carregado de " + repositorio.getArquivo().getFileName()
+                        + ": " + acervo.tamanho() + " itens");
+                return acervo;
+            } catch (IOException e) {
+                // IOException e VERIFICADA: sem este catch, nao compila.
+                System.out.println("Erro ao ler o arquivo: " + e.getMessage());
+            }
+        }
+        Acervo acervo = criarAcervoInicial();
+        System.out.println("Primeira execucao: acervo inicial com " + acervo.tamanho() + " itens");
+        return acervo;
+    }
+
+    // ----- O CENARIO: os mesmos itens das Aulas 5 e 6 -----
+    private static Acervo criarAcervoInicial() {
         Livro l1 = new Livro("Dom Casmurro", "Machado de Assis", 1899);
         Livro l2 = new Livro("O Cortico", "Aluisio Azevedo", 1890);
         l2.setNumeroPaginas(304);
@@ -15,12 +50,8 @@ public class Principal {
                 "Machado de Assis", 1881, 368);
         Revista r1 = new Revista("Revista UBM Ciencia", 2026, 12, "Semestral");
         Midia m1 = new Midia("Central do Brasil", 1998, "DVD", 113);
-        Jornal j1 = new Jornal("Jornal de Barra Mansa", 2026, "28/08/2026", "Cidades");
-
-        Usuario u1 = new Usuario("Ana Souza", "2026101",
-                "Engenharia de Software", "ana.souza@aluno.ubm.br");
-        Usuario u2 = new Usuario("Bruno Lima", "2026102", "Sistemas de Informacao");
-        u2.setEmail("bruno.lima@aluno.ubm.br");
+        // Aula 7: LocalDate.of(ano, mes, dia) -- e o ano 2026 sai da propria data.
+        Jornal j1 = new Jornal("Jornal de Barra Mansa", LocalDate.of(2026, 8, 28), "Cidades");
 
         Acervo acervo = new Acervo();
         acervo.adicionar(l1);
@@ -29,60 +60,19 @@ public class Principal {
         acervo.adicionar(r1);
         acervo.adicionar(m1);
         acervo.adicionar(j1);
+        return acervo;
+    }
 
-        // Cadastro por matricula (Aula 5): agora usado pelo menu.
+    // Cadastro por matricula (Aula 5). Os usuarios ainda NAO sao gravados.
+    private static Map<String, Usuario> criarUsuarios() {
+        Usuario u1 = new Usuario("Ana Souza", "2026101",
+                "Engenharia de Software", "ana.souza@aluno.ubm.br");
+        Usuario u2 = new Usuario("Bruno Lima", "2026102", "Sistemas de Informacao");
+        u2.setEmail("bruno.lima@aluno.ubm.br");
+
         Map<String, Usuario> usuarios = new HashMap<>();
         usuarios.put(u1.getMatricula(), u1);
         usuarios.put(u2.getMatricula(), u2);
-
-        // ----- VALIDACAO: o objeto invalido nao chega a nascer -----
-        System.out.println("=== Validacao ===");
-        try {
-            new Livro("", "Autor desconhecido", 2020);      // titulo vazio
-            System.out.println("Esta linha nunca e impressa");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Cadastro recusado: " + e.getMessage());
-        } finally {
-            // finally executa SEMPRE, com ou sem excecao.
-            // O contador continua em 6: o livro recusado nao foi contado.
-            System.out.println("Itens criados: " + ItemAcervo.getTotalItens());
-        }
-
-        try {
-            new Usuario("Usuario Sem Matricula", "", "Direito");
-            System.out.println("Esta linha nunca e impressa");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Cadastro recusado: " + e.getMessage());
-        }
-
-        try {
-            acervo.adicionar(new Livro("Dom Casmurro", "Machado de Assis", 1899));
-            System.out.println("Esta linha nunca e impressa");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Cadastro recusado: " + e.getMessage());
-        }
-
-        // ----- EXCECOES PROPRIAS: o spoiler da Aula 5, agora de verdade -----
-        System.out.println("=== Emprestimos pelo acervo ===");
-        try {
-            acervo.emprestar("Quincas Borba", u1);           // nao existe...
-        } catch (ItemNaoEncontradoException e) {
-            System.out.println("Erro: " + e.getMessage());
-        } catch (ItemIndisponivelException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
-
-        try {
-            acervo.emprestar("Dom Casmurro", u1);            // sai normalmente
-            acervo.emprestar("Dom Casmurro", u2);            // ja emprestado: lanca
-            System.out.println("Esta linha nunca e impressa");
-        } catch (ItemNaoEncontradoException | ItemIndisponivelException e) {
-            System.out.println("Erro: " + e.getMessage());
-        }
-        l1.devolver();                                       // menu comeca com tudo disponivel
-
-        // ----- O MENU: daqui em diante, quem conduz e o usuario -----
-        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios);
-        menu.executar();
+        return usuarios;
     }
 }

@@ -1,5 +1,6 @@
 package biblioteca;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,21 +57,21 @@ public class Acervo {
         throw new ItemNaoEncontradoException(titulo);   // o metodo termina aqui
     }
 
-    // ----- OPERACOES POR TITULO: o que o menu chama -----
     // emprestar NAO trata a excecao de buscarPorTitulo: apenas a declara.
     // Se o titulo nao existir, ela atravessa este metodo e sobe para quem
     // o chamou (propagacao). A segunda excecao nasce aqui mesmo.
-    public void emprestar(String titulo, Usuario usuario)
+    // Aula 7: o emprestimo e a devolucao recebem a DATA em que acontecem.
+    public void emprestar(String titulo, Usuario usuario, LocalDate data)
             throws ItemNaoEncontradoException, ItemIndisponivelException {
         ItemAcervo item = buscarPorTitulo(titulo);      // pode lancar e sair daqui
         if (!item.estaDisponivel()) {
             throw new ItemIndisponivelException(item);  // emprestado, extraviado...
         }
-        item.emprestar(usuario);
+        item.emprestar(usuario, data);
     }
 
-    public void devolver(String titulo) throws ItemNaoEncontradoException {
-        buscarPorTitulo(titulo).devolver();
+    public void devolver(String titulo, LocalDate data) throws ItemNaoEncontradoException {
+        buscarPorTitulo(titulo).devolver(data);
     }
 
     public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {

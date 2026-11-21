@@ -23,4 +23,8 @@ public enum StatusItem {
     public String getDescricao() {
         return descricao;
     }
+
+    public boolean permiteEmprestimo() {
+        return this == DISPONIVEL;
+    }
 }

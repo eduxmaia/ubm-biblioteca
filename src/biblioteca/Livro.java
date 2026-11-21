@@ -40,6 +40,12 @@ public class Livro extends ItemAcervo {
         return "Livro";
     }
 
+    // Aula 7: os campos do livro na linha do arquivo -> autor;paginas
+    @Override
+    public String camposDaLinha() {
+        return autor + SEPARADOR + numeroPaginas;
+    }
+
     // Sobrescrita que ESTENDE: reaproveita a ficha basica via super
     // e acrescenta o que so o livro tem.
     @Override

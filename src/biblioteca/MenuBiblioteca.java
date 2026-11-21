@@ -1,5 +1,8 @@
 package biblioteca;
 
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -7,19 +10,25 @@ import java.util.Scanner;
  * Menu de console: a primeira classe do projeto que CONVERSA com o usuario.
  * Le a opcao digitada, chama o acervo e trata cada falha no ponto certo:
  * o programa mostra a mensagem e continua de pe.
+ * Aula 7: pergunta datas e, ao sair, grava o acervo pelo repositorio.
  */
 public class MenuBiblioteca {
 
     private final Acervo acervo;
     private final Map<String, Usuario> usuarios;
 
+    // Aula 7: o menu nao sabe COMO o acervo e gravado; so pede ao repositorio.
+    private final RepositorioAcervo repositorio;
+
     // Um unico Scanner sobre System.in, usado pelo menu inteiro.
     // Nao o fechamos: fechar o Scanner fecharia o proprio System.in.
     private final Scanner entrada = new Scanner(System.in);
 
-    public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios) {
+    public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios,
+                          RepositorioAcervo repositorio) {
         this.acervo = acervo;
         this.usuarios = usuarios;
+        this.repositorio = repositorio;
     }
 
     // O laco do menu: do-while, porque o menu aparece pelo menos uma vez.
@@ -38,7 +47,7 @@ public class MenuBiblioteca {
                 case 5 -> registrarExtravio();
                 case 6 -> darBaixaNosExtraviados();
                 case 7 -> exibirSituacao();
-                case 0 -> System.out.println("Ate logo!");
+                case 0 -> salvarESair();
                 default -> System.out.println("Opcao invalida: escolha de 0 a 7.");
             }
         } while (opcao != 0);
@@ -54,7 +63,7 @@ public class MenuBiblioteca {
         System.out.println("5 - Registrar extravio");
         System.out.println("6 - Dar baixa nos extraviados");
         System.out.println("7 - Situacao do acervo");
-        System.out.println("0 - Sair");
+        System.out.println("0 - Salvar e sair");
         System.out.print("Opcao: ");
     }
 
@@ -76,6 +85,17 @@ public class MenuBiblioteca {
         return entrada.nextLine().trim();
     }
 
+    // Aula 7: le uma data no formato brasileiro. Enter vazio = hoje.
+    // Texto que nao e data valida: Datas.ler lanca DateTimeParseException
+    // (NAO verificada), tratada no try/catch de cada operacao.
+    private LocalDate perguntarData(String rotulo) {
+        String texto = perguntar(rotulo + " (dd/mm/aaaa, Enter = hoje): ");
+        if (texto.isEmpty()) {
+            return LocalDate.now();
+        }
+        return Datas.ler(texto);
+    }
+
     // ----- UMA OPERACAO, UM try/catch: o erro de uma nao derruba o menu -----
 
     private void buscar() {
@@ -93,20 +113,29 @@ public class MenuBiblioteca {
         String matricula = perguntar("Matricula: ");
         try {
             Usuario usuario = buscarUsuario(matricula);
-            acervo.emprestar(titulo, usuario);
+            LocalDate data = perguntarData("Data do emprestimo");
+            acervo.emprestar(titulo, usuario, data);
         } catch (ItemNaoEncontradoException | ItemIndisponivelException
                  | UsuarioNaoEncontradoException e) {
             // multi-catch: tres tipos de excecao, o mesmo tratamento.
             System.out.println("Erro: " + e.getMessage());
+        } catch (DateTimeParseException e) {
+            // getParsedString(): o texto que o usuario digitou.
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
         }
     }
 
     private void devolver() {
         String titulo = perguntar("Titulo: ");
         try {
-            acervo.devolver(titulo);
+            LocalDate data = perguntarData("Data da devolucao");
+            acervo.devolver(titulo, data);
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
+        } catch (DateTimeParseException e) {
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
         }
     }
 
@@ -136,6 +165,19 @@ public class MenuBiblioteca {
         for (ItemAcervo item : acervo.listarDisponiveis()) {
             System.out.println("- " + item);
         }
+    }
+
+    // Aula 7: ao sair, o acervo vai para o disco. IOException e VERIFICADA:
+    // o compilador obriga a trata-la. Se a gravacao falhar, o usuario e avisado.
+    private void salvarESair() {
+        try {
+            repositorio.salvar(acervo);
+            System.out.println("Acervo salvo em " + repositorio.getArquivo().getFileName()
+                    + " (" + acervo.tamanho() + " itens)");
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar: " + e.getMessage());
+        }
+        System.out.println("Ate logo!");
     }
 
     // EXERCICIO INDIVIDUAL (Aula 6): o segundo null da Aula 5 vira excecao.

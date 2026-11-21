@@ -25,6 +25,12 @@ public class Midia extends ItemAcervo {
         return "Midia";
     }
 
+    // Aula 7: formato;duracaoMinutos
+    @Override
+    public String camposDaLinha() {
+        return formato + SEPARADOR + duracaoMinutos;
+    }
+
     @Override
     public void exibirFicha() {
         super.exibirFicha();
