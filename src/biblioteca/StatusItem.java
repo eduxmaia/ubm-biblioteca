@@ -9,7 +9,8 @@ public enum StatusItem {
     DISPONIVEL("Disponivel"),
     EMPRESTADO("Emprestado"),
     RESERVADO("Reservado"),
-    EM_MANUTENCAO("Em manutencao");
+    EM_MANUTENCAO("Em manutencao"),
+    EXTRAVIADO("Extraviado");
 
     // final: a descricao e definida quando a constante nasce e nunca muda.
     private final String descricao;

@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -41,14 +42,53 @@ public class Acervo {
 
     // ----- BUSCA -----
     // Percorre a lista com for-each: "para cada item em itens".
-    // Devolve null quando nao encontra — a Aula 6 vai trocar isso por excecao.
-    public ItemAcervo buscarPorTitulo(String titulo) {
+    // Aula 6: quando nao encontra, em vez de devolver null, LANCA uma excecao.
+    // O throws na assinatura avisa (e obriga) quem chama.
+    public ItemAcervo buscarPorTitulo(String titulo) throws ItemNaoEncontradoException {
         for (ItemAcervo item : itens) {
             if (item.getTitulo().equalsIgnoreCase(titulo)) {
                 return item;
             }
         }
-        return null;
+        throw new ItemNaoEncontradoException(titulo);   // o metodo termina aqui
+    }
+
+    // ----- OPERACOES POR TITULO: o que o menu chama -----
+    // emprestar NAO trata a excecao de buscarPorTitulo: apenas a declara.
+    // Se o titulo nao existir, ela atravessa este metodo e sobe para quem
+    // o chamou (propagacao). A segunda excecao nasce aqui mesmo.
+    public void emprestar(String titulo, Usuario usuario)
+            throws ItemNaoEncontradoException, ItemIndisponivelException {
+        ItemAcervo item = buscarPorTitulo(titulo);      // pode lancar e sair daqui
+        if (!item.estaDisponivel()) {
+            throw new ItemIndisponivelException(item);  // emprestado, extraviado...
+        }
+        item.emprestar(usuario);
+    }
+
+    public void devolver(String titulo) throws ItemNaoEncontradoException {
+        buscarPorTitulo(titulo).devolver();
+    }
+
+    public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {
+        buscarPorTitulo(titulo).registrarExtravio();
+    }
+
+    // ----- BAIXA DOS EXTRAVIADOS: remocao segura com Iterator -----
+    // Remover DENTRO de um for-each lanca ConcurrentModificationException:
+    // o for-each usa um Iterator escondido, e a lista o avisa de que foi
+    // alterada por fora. A solucao: usar o Iterator as claras e remover POR ELE.
+    public int removerExtraviados() {
+        int removidos = 0;
+        Iterator<ItemAcervo> it = itens.iterator();
+        while (it.hasNext()) {
+            ItemAcervo item = it.next();
+            if (item.getStatus() == StatusItem.EXTRAVIADO) {
+                it.remove();              // remove pelo iterador, nao pela lista
+                removidos++;
+            }
+        }
+        return removidos;
     }
 
     // ----- ORDENACAO -----

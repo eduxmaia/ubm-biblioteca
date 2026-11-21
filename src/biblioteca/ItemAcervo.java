@@ -18,22 +18,33 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
     // subclasses: elas acessam pelos getters (norma do projeto).
     // final: recebe valor no construtor e nunca mais muda. Titulo e identidade.
     private final String titulo;
-    // A partir da Aula 5 o ano tambem compoe a identidade (ver equals):
-    // por isso o setter foi removido. O valor entra pelo construtor.
-    private int anoPublicacao;
+    // O ano compoe a identidade (Aula 5). Com um unico construtor que
+    // atribui (Aula 6), ele finalmente pode ser final, como o titulo.
+    private final int anoPublicacao;
     private StatusItem status;
 
-    // Construtor minimo: todo item nasce com titulo e disponivel.
+    // Construtor minimo: delega ao completo com ano 0. A partir da Aula 6
+    // o encadeamento se INVERTE: toda construcao passa pela validacao abaixo.
     public ItemAcervo(String titulo) {
-        this.titulo = titulo;
-        this.status = StatusItem.DISPONIVEL;
-        totalItens++; // conta na classe, nao no objeto
+        this(titulo, 0);
     }
 
-    // Construtor completo: encadeia o minimo e acrescenta o ano.
+    // Construtor completo: o UNICO que valida e atribui.
     public ItemAcervo(String titulo, int anoPublicacao) {
-        this(titulo);
+        // Dado invalido nao e situacao a tratar: e erro de quem constroi.
+        // IllegalArgumentException e NAO verificada (filha de RuntimeException).
+        if (titulo == null || titulo.isBlank()) {
+            throw new IllegalArgumentException("Titulo obrigatorio");
+        }
+        if (anoPublicacao < 0) {
+            throw new IllegalArgumentException("Ano invalido: " + anoPublicacao);
+        }
+        // So chega aqui o que passou na validacao: o objeto nasce valido
+        // e o contador so conta itens que de fato existem.
+        this.titulo = titulo;
         this.anoPublicacao = anoPublicacao;
+        this.status = StatusItem.DISPONIVEL;
+        totalItens++;                 // conta na classe, nao no objeto
     }
 
     // ----- METODOS ABSTRATOS: assinatura sem corpo, obrigatorios na subclasse
@@ -73,6 +84,13 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
     public void devolver() {
         status = StatusItem.DISPONIVEL;
         System.out.println(titulo + " devolvido");
+    }
+
+    // O extravio, plantado no enum desde a Aula 4, ganha um verbo.
+    // Depois de extraviado, permiteEmprestimo() devolve false.
+    public void registrarExtravio() {
+        status = StatusItem.EXTRAVIADO;
+        System.out.println(titulo + " registrado como extraviado");
     }
 
     @Override
