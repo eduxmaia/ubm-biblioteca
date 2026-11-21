@@ -1,10 +1,10 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Uma midia (DVD, Blu-ray, CD) E UM item do acervo.
  * Acrescenta formato e duracao. Prazo proprio: 3 dias.
  */
-public class Midia extends ItemAcervo {
+public final class Midia extends ItemAcervo {
     private String formato; // "DVD", "Blu-ray", "CD"
     private int duracaoMinutos;
 
@@ -23,12 +23,6 @@ public class Midia extends ItemAcervo {
     @Override
     public String getTipo() {
         return "Midia";
-    }
-
-    // Aula 7: formato;duracaoMinutos
-    @Override
-    public String camposDaLinha() {
-        return formato + SEPARADOR + duracaoMinutos;
     }
 
     @Override

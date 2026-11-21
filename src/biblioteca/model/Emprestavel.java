@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Contrato de tudo que a biblioteca empresta: itens do acervo e tambem

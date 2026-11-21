@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Uma sala de estudo NAO E um item do acervo: nao tem titulo nem ano,

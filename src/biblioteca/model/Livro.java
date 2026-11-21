@@ -1,10 +1,12 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Um livro E UM item do acervo: herda titulo, ano, ficha basica e prazo,
  * e acrescenta autor e numero de paginas. Prazo proprio: 14 dias.
  */
-public class Livro extends ItemAcervo {
+// Aula 8: final -- ItemAcervo e sealed, e cada subclasse permitida precisa
+// dizer se a hierarquia para aqui. Ninguem estende Livro.
+public final class Livro extends ItemAcervo {
     // Apenas o que e exclusivo do livro. Titulo e ano vivem em ItemAcervo.
     private String autor;
     private int numeroPaginas;
@@ -38,12 +40,6 @@ public class Livro extends ItemAcervo {
     @Override
     public String getTipo() {
         return "Livro";
-    }
-
-    // Aula 7: os campos do livro na linha do arquivo -> autor;paginas
-    @Override
-    public String camposDaLinha() {
-        return autor + SEPARADOR + numeroPaginas;
     }
 
     // Sobrescrita que ESTENDE: reaproveita a ficha basica via super

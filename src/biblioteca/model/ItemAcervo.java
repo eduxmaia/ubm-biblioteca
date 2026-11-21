@@ -1,8 +1,11 @@
-package biblioteca;
+package biblioteca.model;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
+
+// Aula 8: Datas mora no pacote util; fora do pacote, so com import.
+import biblioteca.util.Datas;
 
 /**
  * Superclasse ABSTRATA de todo item do acervo (livro, revista, midia, jornal).
@@ -10,15 +13,14 @@ import java.util.Objects;
  * Implementa Emprestavel: todo item do acervo sabe ser emprestado.
  * Implementa Comparable: todo item sabe dizer se vem antes ou depois de outro
  * (a ordem natural do acervo e por titulo, com desempate pelo ano).
+ * Aula 8: sealed -- a lista de subclasses e FECHADA e esta escrita aqui, no
+ * permits. Quem estiver fora da lista nao compila. E o que permite ao
+ * RepositorioAcervo percorrer os tipos num switch sem default.
  */
-public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> {
+public abstract sealed class ItemAcervo implements Emprestavel, Comparable<ItemAcervo>
+        permits Livro, Revista, Midia, Jornal {
     // static final: constante da CLASSE. Nome em MAIUSCULAS, por convencao.
     public static final int PRAZO_PADRAO = 7;
-
-    // Separador dos campos na linha do arquivo (Aula 7). Usado pelas
-    // subclasses e pelo RepositorioAcervo: um lugar so para mudar.
-    public static final String SEPARADOR = ";";
-
     // static: pertence a classe, nao ao objeto. Um contador para todos.
     private static int totalItens = 0;
     // Atributos comuns a todo item. Permanecem private mesmo para as
@@ -68,10 +70,6 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
 
     // O nome do tipo, usado pela ficha logo abaixo.
     public abstract String getTipo();
-
-    // Aula 7: os campos EXCLUSIVOS do tipo, ja unidos por SEPARADOR, para a
-    // linha do arquivo. Abstrato: o compilador cobra de cada subclasse.
-    public abstract String camposDaLinha();
 
     // ----- METODO CONCRETO QUE USA UM METODO ABSTRATO -----
     // A superclasse organiza a ficha; a subclasse fornece so a parte que varia.
@@ -153,24 +151,24 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
         System.out.println(titulo + " registrado como extraviado");
     }
 
-    // ----- PERSISTENCIA: o item vira uma linha de texto (Aula 7) -----
-    // Mesma ideia de exibirFicha(): a superclasse monta a parte comum e pede
-    // a subclasse so o que varia -- aqui, pelo metodo abstrato camposDaLinha().
-    // Exemplo: Livro;Dom Casmurro;1899;EMPRESTADO;2026-10-30;Machado de Assis;0
-    public String paraLinha() {
-        // No ARQUIVO a data vai em ISO (2026-10-30), o formato que o
-        // LocalDate.toString() produz e o LocalDate.parse() le de volta.
-        String devolucao = (dataDevolucaoPrevista == null) ? "" : dataDevolucaoPrevista.toString();
-        return getTipo() + SEPARADOR + titulo + SEPARADOR + anoPublicacao
-                + SEPARADOR + status.name() + SEPARADOR + devolucao
-                + SEPARADOR + camposDaLinha();
-    }
-
-    // Usado SO pelo RepositorioAcervo, ao recriar o item lido do arquivo:
-    // devolve ao objeto a situacao que ele tinha quando foi salvo.
-    // Sem modificador de acesso (package-private): visivel apenas dentro do
-    // pacote biblioteca -- o Principal enxerga, mas um pacote externo nao.
-    void restaurarSituacao(StatusItem status, LocalDate dataDevolucaoPrevista) {
+    // ----- RESTAURACAO: usada pelo repositorio ao recriar o item lido -----
+    // Na Aula 7 este metodo era package-private: so o pacote biblioteca o
+    // enxergava, e o RepositorioAcervo morava no mesmo pacote. Na Aula 8 o
+    // repositorio foi para biblioteca.repository e a porta de pacote fechou.
+    // Agora o metodo e PUBLIC -- e por isso passa a se proteger sozinho:
+    // a invariante, antes so escrita em comentario, vira codigo.
+    public void restaurarSituacao(StatusItem status, LocalDate dataDevolucaoPrevista) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status obrigatorio: " + titulo);
+        }
+        if (status == StatusItem.EMPRESTADO && dataDevolucaoPrevista == null) {
+            throw new IllegalArgumentException("Item emprestado sem data de devolucao: " +
+                    titulo);
+        }
+        if (status != StatusItem.EMPRESTADO && dataDevolucaoPrevista != null) {
+            throw new IllegalArgumentException("Data de devolucao em item nao emprestado: "
+                    + titulo);
+        }
         this.status = status;
         this.dataDevolucaoPrevista = dataDevolucaoPrevista;
     }

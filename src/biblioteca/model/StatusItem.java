@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Situacao possivel de qualquer coisa que a biblioteca empresta.

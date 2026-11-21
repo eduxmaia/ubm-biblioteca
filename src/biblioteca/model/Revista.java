@@ -1,11 +1,11 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Uma revista E UM item do acervo. Acrescenta edicao e periodicidade.
  * Na Aula 3 herdava os 7 dias em silencio; agora a classe abstrata
  * OBRIGA a declarar o prazo — e ele passa a ser uma decisao escrita.
  */
-public class Revista extends ItemAcervo {
+public final class Revista extends ItemAcervo {
     private int edicao;
     private String periodicidade; // "Mensal", "Trimestral", "Semestral"...
 
@@ -25,12 +25,6 @@ public class Revista extends ItemAcervo {
     @Override
     public String getTipo() {
         return "Revista";
-    }
-
-    // Aula 7: edicao;periodicidade
-    @Override
-    public String camposDaLinha() {
-        return edicao + SEPARADOR + periodicidade;
     }
 
     @Override

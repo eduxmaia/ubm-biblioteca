@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -14,6 +14,7 @@ import java.util.Map;
  * Substitui o vetor ItemAcervo[] do Principal — que tinha tamanho fixo
  * e nao sabia procurar, remover nem ordenar.
  * Quem usa o acervo nao toca na lista: pede pelos metodos desta classe.
+ * Aula 8: camada MODEL. Nao conhece servico, repositorio nem menu.
  */
 public class Acervo {
     // List e a INTERFACE (o contrato); ArrayList e a IMPLEMENTACAO.
@@ -57,26 +58,10 @@ public class Acervo {
         throw new ItemNaoEncontradoException(titulo);   // o metodo termina aqui
     }
 
-    // emprestar NAO trata a excecao de buscarPorTitulo: apenas a declara.
-    // Se o titulo nao existir, ela atravessa este metodo e sobe para quem
-    // o chamou (propagacao). A segunda excecao nasce aqui mesmo.
-    // Aula 7: o emprestimo e a devolucao recebem a DATA em que acontecem.
-    public void emprestar(String titulo, Usuario usuario, LocalDate data)
-            throws ItemNaoEncontradoException, ItemIndisponivelException {
-        ItemAcervo item = buscarPorTitulo(titulo);      // pode lancar e sair daqui
-        if (!item.estaDisponivel()) {
-            throw new ItemIndisponivelException(item);  // emprestado, extraviado...
-        }
-        item.emprestar(usuario, data);
-    }
-
-    public void devolver(String titulo, LocalDate data) throws ItemNaoEncontradoException {
-        buscarPorTitulo(titulo).devolver(data);
-    }
-
-    public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {
-        buscarPorTitulo(titulo).registrarExtravio();
-    }
+    // Aula 8: emprestar, devolver e registrarExtravio POR TITULO sairam daqui
+    // e foram para o BibliotecaService (camada de servico). O acervo voltou a
+    // ser o que o nome diz: uma colecao que guarda, procura, filtra e ordena.
+    // Quem combina acervo, usuario, data e regra e o servico.
 
     // ----- BAIXA DOS EXTRAVIADOS: remocao segura com Iterator -----
     // Remover DENTRO de um for-each lanca ConcurrentModificationException:
@@ -170,10 +155,6 @@ public class Acervo {
         return new ArrayList<>(itens);
     }
 
-    // Uma linha por item, na ordem atual da lista.
-    public void exibirResumo() {
-        for (ItemAcervo item : itens) {
-            System.out.println(item + " | " + item.calcularPrazoDevolucao() + " dias");
-        }
-    }
+    // Aula 8: exibirResumo() saiu daqui. Imprimir e conversar com o usuario,
+    // e isso e trabalho da camada ui: o MenuBiblioteca monta a listagem.
 }

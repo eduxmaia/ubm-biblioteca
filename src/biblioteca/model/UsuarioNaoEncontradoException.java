@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Exercicio individual da Aula 6: substitui o null de usuarios.get(...)

@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Lancada quando uma busca no acervo nao encontra o titulo pedido.

@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 public class Notebook implements Emprestavel {
     private String patrimonio;

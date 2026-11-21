@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.ui;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -7,32 +7,39 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+// Aula 8: os imports sao o MAPA DAS DEPENDENCIAS. A ui conhece o servico,
+// os tipos do modelo que exibe e as excecoes que trata -- e nenhum
+// repositorio. Se um import de biblioteca.repository aparecer aqui, a
+// arquitetura foi furada.
+import biblioteca.model.ItemAcervo;
+import biblioteca.model.ItemIndisponivelException;
+import biblioteca.model.ItemNaoEncontradoException;
+import biblioteca.model.StatusItem;
+import biblioteca.model.Usuario;
+import biblioteca.model.UsuarioNaoEncontradoException;
+import biblioteca.service.BibliotecaService;
+import biblioteca.util.Datas;
+
 /**
- * Menu de console: a primeira classe do projeto que CONVERSA com o usuario.
- * Le a opcao digitada, chama o acervo e trata cada falha no ponto certo:
+ * Menu de console: a classe do projeto que CONVERSA com o usuario.
+ * Le a opcao digitada, chama o servico e trata cada falha no ponto certo:
  * o programa mostra a mensagem e continua de pe.
  * Aula 7: pergunta datas e, ao sair, grava o acervo pelo repositorio.
+ * Aula 8: camada UI. O menu so pergunta, chama o servico e mostra a
+ * resposta. Nao guarda acervo, usuarios nem repositorios: so o servico.
  */
 public class MenuBiblioteca {
 
-    private final Acervo acervo;
-    private final Map<String, Usuario> usuarios;
-
-    // Aula 7: o menu nao sabe COMO o acervo e gravado; so pede ao repositorio.
-    private final RepositorioAcervo repositorio;
-    private final RepositorioUsuarios repositorioUsuarios;
+    // Aula 8: das quatro pecas da Aula 7 (acervo, usuarios e dois
+    // repositorios), sobrou UMA. O menu nao sabe onde os dados moram.
+    private final BibliotecaService servico;
 
     // Um unico Scanner sobre System.in, usado pelo menu inteiro.
     // Nao o fechamos: fechar o Scanner fecharia o proprio System.in.
     private final Scanner entrada = new Scanner(System.in);
 
-    public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios,
-                          RepositorioAcervo repositorio,
-                          RepositorioUsuarios repositorioUsuarios) {
-        this.acervo = acervo;
-        this.usuarios = usuarios;
-        this.repositorio = repositorio;
-        this.repositorioUsuarios = repositorioUsuarios;
+    public MenuBiblioteca(BibliotecaService servico) {
+        this.servico = servico;
     }
 
     // O laco do menu: do-while, porque o menu aparece pelo menos uma vez.
@@ -44,7 +51,7 @@ public class MenuBiblioteca {
             // switch com seta (Java 14+): cada caso executa so a sua linha,
             // sem break e sem "cair" no caso seguinte.
             switch (opcao) {
-                case 1 -> acervo.exibirResumo();
+                case 1 -> listarAcervo();
                 case 2 -> buscar();
                 case 3 -> emprestar();
                 case 4 -> devolver();
@@ -104,10 +111,18 @@ public class MenuBiblioteca {
 
     // ----- UMA OPERACAO, UM try/catch: o erro de uma nao derruba o menu -----
 
+    // Aula 8: era Acervo.exibirResumo(). Mostrar e trabalho da ui: o servico
+    // entrega a lista, e o menu decide o formato de cada linha.
+    private void listarAcervo() {
+        for (ItemAcervo item : servico.listarItens()) {
+            System.out.println(item + " | " + item.calcularPrazoDevolucao() + " dias");
+        }
+    }
+
     private void buscar() {
         String titulo = perguntar("Titulo: ");
         try {
-            ItemAcervo item = acervo.buscarPorTitulo(titulo);
+            ItemAcervo item = servico.buscarPorTitulo(titulo);
             item.exibirFicha();             // so executa se a busca NAO lancou
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
@@ -118,9 +133,11 @@ public class MenuBiblioteca {
         String titulo = perguntar("Titulo: ");
         String matricula = perguntar("Matricula: ");
         try {
-            Usuario usuario = buscarUsuario(matricula);
+            // Aula 8: buscarUsuario mudou-se para o servico. O menu continua
+            // conferindo a matricula ANTES de pedir a data, como na Aula 7.
+            Usuario usuario = servico.buscarUsuario(matricula);
             LocalDate data = perguntarData("Data do emprestimo");
-            acervo.emprestar(titulo, usuario, data);
+            servico.emprestar(titulo, usuario, data);
         } catch (ItemNaoEncontradoException | ItemIndisponivelException
                  | UsuarioNaoEncontradoException e) {
             // multi-catch: tres tipos de excecao, o mesmo tratamento.
@@ -136,7 +153,7 @@ public class MenuBiblioteca {
         String titulo = perguntar("Titulo: ");
         try {
             LocalDate data = perguntarData("Data da devolucao");
-            acervo.devolver(titulo, data);
+            servico.devolver(titulo, data);
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
         } catch (DateTimeParseException e) {
@@ -148,27 +165,29 @@ public class MenuBiblioteca {
     private void registrarExtravio() {
         String titulo = perguntar("Titulo: ");
         try {
-            acervo.registrarExtravio(titulo);
+            servico.registrarExtravio(titulo);
         } catch (ItemNaoEncontradoException e) {
             System.out.println("Erro: " + e.getMessage());
         }
     }
 
-    // Sem try: removerExtraviados() nao declara excecao verificada.
+    // Sem try: darBaixaNosExtraviados() nao declara excecao verificada.
     private void darBaixaNosExtraviados() {
-        int removidos = acervo.removerExtraviados();
+        int removidos = servico.darBaixaNosExtraviados();
         System.out.println("Baixa concluida: " + removidos + " item(ns) removido(s)");
-        System.out.println("Itens no acervo: " + acervo.tamanho());
+        System.out.println("Itens no acervo: " + servico.tamanhoAcervo());
     }
 
     // desafio-06: a situacao do acervo, com os dois metodos do desafio-05.
+    // A contagem percorre values(), e nao o keySet() do mapa: assim a ordem
+    // e a da declaracao do enum, e nao a ordem arbitraria do HashMap.
     private void exibirSituacao() {
-        Map<StatusItem, Integer> contagem = acervo.contarPorStatus();
+        Map<StatusItem, Integer> contagem = servico.contarPorStatus();
         for (StatusItem status : StatusItem.values()) {
             System.out.println(status.getDescricao() + ": " + contagem.get(status));
         }
         System.out.println("Itens disponiveis:");
-        for (ItemAcervo item : acervo.listarDisponiveis()) {
+        for (ItemAcervo item : servico.listarDisponiveis()) {
             System.out.println("- " + item);
         }
     }
@@ -177,7 +196,7 @@ public class MenuBiblioteca {
     private void exibirAtrasados() {
         try {
             LocalDate data = perguntarData("Data de referencia");
-            List<ItemAcervo> atrasados = acervo.listarAtrasados(data);
+            List<ItemAcervo> atrasados = servico.listarAtrasados(data);
             if (atrasados.isEmpty()) {
                 System.out.println("Nenhum item em atraso em " + Datas.formatar(data));
             }
@@ -193,28 +212,17 @@ public class MenuBiblioteca {
 
     // Aula 7: ao sair, os dados vao para o disco. IOException e VERIFICADA:
     // o compilador obriga a trata-la. Se a gravacao falhar, o usuario e avisado.
-    // desafio-07: o acervo e os usuarios sao gravados juntos.
+    // Aula 8: o menu nao chama repositorio nenhum: pede ao servico que salve.
     private void salvarESair() {
         try {
-            repositorio.salvar(acervo);
-            System.out.println("Acervo salvo em " + repositorio.getArquivo().getFileName()
-                    + " (" + acervo.tamanho() + " itens)");
-            repositorioUsuarios.salvar(usuarios);
-            System.out.println("Usuarios salvos em " + repositorioUsuarios.getArquivo().getFileName()
-                    + " (" + usuarios.size() + " usuarios)");
+            servico.salvar();
+            System.out.println("Acervo salvo em " + servico.getNomeArquivoAcervo()
+                    + " (" + servico.tamanhoAcervo() + " itens)");
+            System.out.println("Usuarios salvos em " + servico.getNomeArquivoUsuarios()
+                    + " (" + servico.quantidadeUsuarios() + " usuarios)");
         } catch (IOException e) {
             System.out.println("Erro ao salvar: " + e.getMessage());
         }
         System.out.println("Ate logo!");
-    }
-
-    // EXERCICIO INDIVIDUAL (Aula 6): o segundo null da Aula 5 vira excecao.
-    // Este metodo substitui o usuarios.get(...) que devolvia null.
-    private Usuario buscarUsuario(String matricula) throws UsuarioNaoEncontradoException {
-        Usuario usuario = usuarios.get(matricula);
-        if (usuario == null) {
-            throw new UsuarioNaoEncontradoException(matricula);
-        }
-        return usuario;
     }
 }

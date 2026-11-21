@@ -6,23 +6,49 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
+// Aula 8: o Principal e a UNICA classe que importa de todas as camadas.
+// Ele nao tem regra nenhuma: so cria as pecas e as encaixa umas nas outras.
+import biblioteca.model.Acervo;
+import biblioteca.model.Jornal;
+import biblioteca.model.Livro;
+import biblioteca.model.Midia;
+import biblioteca.model.Revista;
+import biblioteca.model.Usuario;
+import biblioteca.repository.RepositorioAcervo;
+import biblioteca.repository.RepositorioUsuarios;
+import biblioteca.service.BibliotecaService;
+import biblioteca.ui.MenuBiblioteca;
+
+/**
+ * Ponto de entrada do sistema. Aula 8: o Principal e a MONTAGEM -- o lugar
+ * onde as camadas sao criadas de baixo para cima e ligadas:
+ * repositorios -> dados carregados -> servico -> menu.
+ * Fica no pacote raiz (biblioteca) porque nao pertence a camada nenhuma.
+ */
 public class Principal {
 
     public static void main(String[] args) {
 
+        // ----- 1) REPOSITORY: onde os dados moram -----
         // Aula 7: o acervo mora em um arquivo, relativo a pasta do projeto.
         // Path.of monta o caminho com o separador do sistema (\ ou /).
-        RepositorioAcervo repositorio = new RepositorioAcervo(Path.of("dados", "acervo.csv"));
+        RepositorioAcervo repositorioAcervo = new RepositorioAcervo(Path.of("dados",
+                "acervo.csv"));
         // desafio-07: os usuarios ganham o seu proprio arquivo.
         RepositorioUsuarios repositorioUsuarios =
                 new RepositorioUsuarios(Path.of("dados", "usuarios.csv"));
 
-        Acervo acervo = carregarOuCriar(repositorio);
+        // ----- 2) MODEL: os dados, lidos do disco ou criados na primeira vez -----
+        Acervo acervo = carregarOuCriar(repositorioAcervo);
         Map<String, Usuario> usuarios = carregarOuCriarUsuarios(repositorioUsuarios);
 
-        // ----- O MENU: daqui em diante, quem conduz e o usuario -----
-        MenuBiblioteca menu = new MenuBiblioteca(acervo, usuarios, repositorio,
-                repositorioUsuarios);
+        // ----- 3) SERVICE: recebe as pecas prontas (injecao pelo construtor) -----
+        BibliotecaService servico = new BibliotecaService(acervo, usuarios,
+                repositorioAcervo, repositorioUsuarios);
+
+        // ----- 4) UI: o menu so conhece o servico. Daqui em diante, quem conduz e o
+        // usuario -----
+        MenuBiblioteca menu = new MenuBiblioteca(servico);
         menu.executar();
     }
 
@@ -45,6 +71,26 @@ public class Principal {
         return acervo;
     }
 
+    // desafio-07: se o arquivo existe, o cadastro volta do disco.
+    private static Map<String, Usuario> carregarOuCriarUsuarios(
+            RepositorioUsuarios repositorio) {
+        if (repositorio.existe()) {
+            try {
+                Map<String, Usuario> usuarios = repositorio.carregar();
+                System.out.println("Usuarios carregados de "
+                        + repositorio.getArquivo().getFileName()
+                        + ": " + usuarios.size() + " usuarios");
+                return usuarios;
+            } catch (IOException e) {
+                System.out.println("Erro ao ler o arquivo: " + e.getMessage());
+            }
+        }
+        Map<String, Usuario> usuarios = criarUsuarios();
+        System.out.println("Primeira execucao: cadastro inicial com "
+                + usuarios.size() + " usuarios");
+        return usuarios;
+    }
+
     // ----- O CENARIO: os mesmos itens das Aulas 5 e 6 -----
     private static Acervo criarAcervoInicial() {
         Livro l1 = new Livro("Dom Casmurro", "Machado de Assis", 1899);
@@ -65,26 +111,6 @@ public class Principal {
         acervo.adicionar(m1);
         acervo.adicionar(j1);
         return acervo;
-    }
-
-    // desafio-07: se o arquivo existe, o cadastro volta do disco.
-    private static Map<String, Usuario> carregarOuCriarUsuarios(
-            RepositorioUsuarios repositorio) {
-        if (repositorio.existe()) {
-            try {
-                Map<String, Usuario> usuarios = repositorio.carregar();
-                System.out.println("Usuarios carregados de "
-                        + repositorio.getArquivo().getFileName()
-                        + ": " + usuarios.size() + " usuarios");
-                return usuarios;
-            } catch (IOException e) {
-                System.out.println("Erro ao ler o arquivo: " + e.getMessage());
-            }
-        }
-        Map<String, Usuario> usuarios = criarUsuarios();
-        System.out.println("Primeira execucao: cadastro inicial com "
-                + usuarios.size() + " usuarios");
-        return usuarios;
     }
 
     // Cadastro por matricula (Aula 5). Desde o desafio-07, so na primeira execucao.

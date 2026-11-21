@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 /**
  * Lancada quando o item existe, mas o seu status nao permite o emprestimo:

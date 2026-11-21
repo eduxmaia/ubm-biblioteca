@@ -1,12 +1,15 @@
-package biblioteca;
+package biblioteca.model;
 
 import java.time.LocalDate;
+
+// Aula 8: Datas mora no pacote util; fora do pacote, so com import.
+import biblioteca.util.Datas;
 
 /**
  * Um jornal E UM item do acervo. Acrescenta a data da edicao e a editoria.
  * Circula por um unico dia: prazo proprio de 1 dia.
  */
-public class Jornal extends ItemAcervo {
+public final class Jornal extends ItemAcervo {
 
     // Aula 7: a data deixa de ser texto ("28/08/2026") e vira LocalDate:
     // agora se compara, se soma e so existe se for uma data valida.
@@ -29,13 +32,6 @@ public class Jornal extends ItemAcervo {
     @Override
     public String getTipo() {
         return "Jornal";
-    }
-
-    // Aula 7: dataEdicao;editoria -- a data entra em ISO (2026-08-28),
-    // pois a concatenacao chama o toString() do LocalDate.
-    @Override
-    public String camposDaLinha() {
-        return dataEdicao + SEPARADOR + editoria;
     }
 
     @Override

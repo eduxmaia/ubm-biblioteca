@@ -1,4 +1,4 @@
-package biblioteca;
+package biblioteca.model;
 
 import java.util.Objects;
 
@@ -60,12 +60,6 @@ public class Usuario {
 
     public void setEmail(String email) {
         this.email = email;
-    }
-
-    // desafio-07: a linha do arquivo -> nome;matricula;curso;email
-    public String paraLinha() {
-        String sep = ItemAcervo.SEPARADOR;
-        return nome + sep + matricula + sep + curso + sep + email;
     }
 
     @Override
