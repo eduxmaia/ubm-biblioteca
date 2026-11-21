@@ -13,6 +13,7 @@ import java.util.Scanner;
 // arquitetura foi furada.
 import biblioteca.model.ItemAcervo;
 import biblioteca.model.ItemIndisponivelException;
+import biblioteca.model.ItemNaoEmprestadoException;
 import biblioteca.model.ItemNaoEncontradoException;
 import biblioteca.model.StatusItem;
 import biblioteca.model.Usuario;
@@ -59,8 +60,10 @@ public class MenuBiblioteca {
                 case 6 -> darBaixaNosExtraviados();
                 case 7 -> exibirSituacao();
                 case 8 -> exibirAtrasados();
+                case 9 -> cadastrarUsuario();
+                case 10 -> listarUsuarios();
                 case 0 -> salvarESair();
-                default -> System.out.println("Opcao invalida: escolha de 0 a 8.");
+                default -> System.out.println("Opcao invalida: escolha de 0 a 10.");
             }
         } while (opcao != 0);
     }
@@ -76,6 +79,8 @@ public class MenuBiblioteca {
         System.out.println("6 - Dar baixa nos extraviados");
         System.out.println("7 - Situacao do acervo");
         System.out.println("8 - Itens em atraso");
+        System.out.println("9 - Cadastrar usuario");
+        System.out.println("10 - Listar usuarios");
         System.out.println("0 - Salvar e sair");
         System.out.print("Opcao: ");
     }
@@ -154,7 +159,7 @@ public class MenuBiblioteca {
         try {
             LocalDate data = perguntarData("Data da devolucao");
             servico.devolver(titulo, data);
-        } catch (ItemNaoEncontradoException e) {
+        } catch (ItemNaoEncontradoException | ItemNaoEmprestadoException e) {
             System.out.println("Erro: " + e.getMessage());
         } catch (DateTimeParseException e) {
             System.out.println("Erro: data invalida: " + e.getParsedString()
@@ -207,6 +212,27 @@ public class MenuBiblioteca {
         } catch (DateTimeParseException e) {
             System.out.println("Erro: data invalida: " + e.getParsedString()
                     + " (use dd/mm/aaaa)");
+        }
+    }
+
+    // desafio-08: cadastro de usuario pelo menu.
+    private void cadastrarUsuario() {
+        String nome = perguntar("Nome: ");
+        String matricula = perguntar("Matricula: ");
+        String curso = perguntar("Curso: ");
+        String email = perguntar("Email: ");
+        try {
+            Usuario usuario = servico.cadastrarUsuario(nome, matricula, curso, email);
+            System.out.println("Usuario cadastrado: " + usuario);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    // desafio-08: listagem em ordem alfabetica, decidida pelo servico.
+    private void listarUsuarios() {
+        for (Usuario usuario : servico.listarUsuarios()) {
+            System.out.println("- " + usuario + " - " + usuario.getCurso());
         }
     }
 

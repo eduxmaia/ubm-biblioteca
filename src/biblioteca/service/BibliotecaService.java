@@ -2,12 +2,16 @@ package biblioteca.service;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
 import biblioteca.model.Acervo;
 import biblioteca.model.ItemAcervo;
 import biblioteca.model.ItemIndisponivelException;
+import biblioteca.model.ItemNaoEmprestadoException;
 import biblioteca.model.ItemNaoEncontradoException;
 import biblioteca.model.StatusItem;
 import biblioteca.model.Usuario;
@@ -90,6 +94,25 @@ public class BibliotecaService {
         return usuarios.size();
     }
 
+    // desafio-08: lista nova, ordenada por nome, sem expor o mapa do cadastro.
+    public List<Usuario> listarUsuarios() {
+        List<Usuario> lista = new ArrayList<>(usuarios.values());
+        Comparator<Usuario> porNome = (a, b) -> a.getNome().compareTo(b.getNome());
+        Collections.sort(lista, porNome);
+        return lista;
+    }
+
+    // desafio-08: cadastrar usuario e regra de uso, por isso mora no servico.
+    public Usuario cadastrarUsuario(String nome, String matricula,
+                                    String curso, String email) {
+        if (usuarios.containsKey(matricula)) {
+            throw new IllegalArgumentException("Matricula ja cadastrada: " + matricula);
+        }
+        Usuario usuario = new Usuario(nome, matricula, curso, email);
+        usuarios.put(usuario.getMatricula(), usuario);
+        return usuario;
+    }
+
     // ----- OPERACOES: as regras que antes estavam em Acervo -----
 
     // Veio de Acervo.emprestar (Aula 6/7). A regra e a mesma; mudou o endereco.
@@ -104,8 +127,13 @@ public class BibliotecaService {
         item.emprestar(usuario, data);
     }
 
-    public void devolver(String titulo, LocalDate data) throws ItemNaoEncontradoException {
-        acervo.buscarPorTitulo(titulo).devolver(data);
+    public void devolver(String titulo, LocalDate data)
+            throws ItemNaoEncontradoException, ItemNaoEmprestadoException {
+        ItemAcervo item = acervo.buscarPorTitulo(titulo);
+        if (item.getStatus() != StatusItem.EMPRESTADO) {
+            throw new ItemNaoEmprestadoException(item);
+        }
+        item.devolver(data);
     }
 
     public void registrarExtravio(String titulo) throws ItemNaoEncontradoException {
