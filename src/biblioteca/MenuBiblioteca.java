@@ -3,6 +3,7 @@ package biblioteca;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -19,16 +20,19 @@ public class MenuBiblioteca {
 
     // Aula 7: o menu nao sabe COMO o acervo e gravado; so pede ao repositorio.
     private final RepositorioAcervo repositorio;
+    private final RepositorioUsuarios repositorioUsuarios;
 
     // Um unico Scanner sobre System.in, usado pelo menu inteiro.
     // Nao o fechamos: fechar o Scanner fecharia o proprio System.in.
     private final Scanner entrada = new Scanner(System.in);
 
     public MenuBiblioteca(Acervo acervo, Map<String, Usuario> usuarios,
-                          RepositorioAcervo repositorio) {
+                          RepositorioAcervo repositorio,
+                          RepositorioUsuarios repositorioUsuarios) {
         this.acervo = acervo;
         this.usuarios = usuarios;
         this.repositorio = repositorio;
+        this.repositorioUsuarios = repositorioUsuarios;
     }
 
     // O laco do menu: do-while, porque o menu aparece pelo menos uma vez.
@@ -47,8 +51,9 @@ public class MenuBiblioteca {
                 case 5 -> registrarExtravio();
                 case 6 -> darBaixaNosExtraviados();
                 case 7 -> exibirSituacao();
+                case 8 -> exibirAtrasados();
                 case 0 -> salvarESair();
-                default -> System.out.println("Opcao invalida: escolha de 0 a 7.");
+                default -> System.out.println("Opcao invalida: escolha de 0 a 8.");
             }
         } while (opcao != 0);
     }
@@ -63,6 +68,7 @@ public class MenuBiblioteca {
         System.out.println("5 - Registrar extravio");
         System.out.println("6 - Dar baixa nos extraviados");
         System.out.println("7 - Situacao do acervo");
+        System.out.println("8 - Itens em atraso");
         System.out.println("0 - Salvar e sair");
         System.out.print("Opcao: ");
     }
@@ -167,13 +173,35 @@ public class MenuBiblioteca {
         }
     }
 
-    // Aula 7: ao sair, o acervo vai para o disco. IOException e VERIFICADA:
+    // desafio-07: os atrasados em uma data de referencia (Enter = hoje).
+    private void exibirAtrasados() {
+        try {
+            LocalDate data = perguntarData("Data de referencia");
+            List<ItemAcervo> atrasados = acervo.listarAtrasados(data);
+            if (atrasados.isEmpty()) {
+                System.out.println("Nenhum item em atraso em " + Datas.formatar(data));
+            }
+            for (ItemAcervo item : atrasados) {
+                System.out.println("- " + item + ": " + item.diasDeAtraso(data)
+                        + " dia(s) de atraso");
+            }
+        } catch (DateTimeParseException e) {
+            System.out.println("Erro: data invalida: " + e.getParsedString()
+                    + " (use dd/mm/aaaa)");
+        }
+    }
+
+    // Aula 7: ao sair, os dados vao para o disco. IOException e VERIFICADA:
     // o compilador obriga a trata-la. Se a gravacao falhar, o usuario e avisado.
+    // desafio-07: o acervo e os usuarios sao gravados juntos.
     private void salvarESair() {
         try {
             repositorio.salvar(acervo);
             System.out.println("Acervo salvo em " + repositorio.getArquivo().getFileName()
                     + " (" + acervo.tamanho() + " itens)");
+            repositorioUsuarios.salvar(usuarios);
+            System.out.println("Usuarios salvos em " + repositorioUsuarios.getArquivo().getFileName()
+                    + " (" + usuarios.size() + " usuarios)");
         } catch (IOException e) {
             System.out.println("Erro ao salvar: " + e.getMessage());
         }

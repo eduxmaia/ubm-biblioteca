@@ -62,6 +62,12 @@ public class Usuario {
         this.email = email;
     }
 
+    // desafio-07: a linha do arquivo -> nome;matricula;curso;email
+    public String paraLinha() {
+        String sep = ItemAcervo.SEPARADOR;
+        return nome + sep + matricula + sep + curso + sep + email;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

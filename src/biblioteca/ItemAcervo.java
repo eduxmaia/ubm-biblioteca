@@ -140,6 +140,11 @@ public abstract class ItemAcervo implements Emprestavel, Comparable<ItemAcervo> 
         return ChronoUnit.DAYS.between(dataDevolucaoPrevista, data);
     }
 
+    // desafio-07: atraso = a data de referencia passou da data prevista.
+    public boolean estaAtrasado(LocalDate data) {
+        return diasDeAtraso(data) > 0;
+    }
+
     // O extravio, plantado no enum desde a Aula 4, ganha um verbo.
     // Depois de extraviado, permiteEmprestimo() devolve false.
     public void registrarExtravio() {

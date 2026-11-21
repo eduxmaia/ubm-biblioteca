@@ -3,6 +3,7 @@ package biblioteca;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,13 +56,26 @@ public class RepositorioAcervo {
     }
 
     // ----- LER: disco -> linhas de texto -> objetos -----
+    // desafio-07: carga TOLERANTE. Uma linha estragada (editada a mao, por
+    // exemplo) e ignorada com aviso -- e as outras continuam sendo lidas.
     public Acervo carregar() throws IOException {
         Acervo acervo = new Acervo();
-        for (String linha : Files.readAllLines(arquivo)) {
+        List<String> linhas = Files.readAllLines(arquivo);
+        for (int i = 0; i < linhas.size(); i++) {      // indice: queremos o NUMERO da linha
+            String linha = linhas.get(i);
             if (linha.isBlank() || linha.startsWith("#")) {
                 continue;                        // pula comentario e linha vazia
             }
-            acervo.adicionar(criarItem(linha));
+            try {
+                acervo.adicionar(criarItem(linha));
+            } catch (IllegalArgumentException | IndexOutOfBoundsException
+                     | DateTimeException e) {
+                // IllegalArgumentException cobre NumberFormatException (filha
+                // dela), valueOf invalido, tipo desconhecido e item duplicado.
+                // IndexOutOfBounds: linha com campos a menos.
+                // DateTimeException: data invalida (mae da DateTimeParseException).
+                System.out.println("Linha " + (i + 1) + " ignorada: " + e.getMessage());
+            }
         }
         return acervo;
     }

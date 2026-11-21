@@ -135,6 +135,19 @@ public class Acervo {
         return disponiveis;
     }
 
+    // desafio-07: mesma receita de listarDisponiveis(), com outra pergunta.
+    public List<ItemAcervo> listarAtrasados(LocalDate data) {
+        List<ItemAcervo> atrasados = new ArrayList<>();
+
+        for (ItemAcervo item : itens) {
+            if (item.estaAtrasado(data)) {
+                atrasados.add(item);
+            }
+        }
+
+        return atrasados;
+    }
+
     // ----- CONTAGEM POR STATUS -----
     public Map<StatusItem, Integer> contarPorStatus() {
         Map<StatusItem, Integer> contagem = new HashMap<>();
