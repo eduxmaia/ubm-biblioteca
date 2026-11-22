@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import biblioteca.model.Acervo;
 import biblioteca.model.ItemAcervo;
 import biblioteca.model.ItemIndisponivelException;
+import biblioteca.model.ItemNaoEmprestadoException;
 import biblioteca.model.ItemNaoEncontradoException;
 import biblioteca.model.Livro;
 import biblioteca.model.Midia;
@@ -37,6 +38,7 @@ class BibliotecaServiceTest {
     void montarServico() {
         Acervo acervo = new Acervo();
         acervo.adicionar(new Livro("Dom Casmurro", "Machado de Assis", 1899));
+        acervo.adicionar(new Livro("O Cortico", "Aluisio Azevedo", 1890));
         acervo.adicionar(new Midia("Central do Brasil", 1998, "DVD", 113));
 
         ana = new Usuario("Ana Souza", "2026101");
@@ -92,5 +94,37 @@ class BibliotecaServiceTest {
         // Em 20/10 so a midia (3 dias de prazo) passou do prazo.
         assertEquals(1, atrasados.size());
         assertEquals("Central do Brasil", atrasados.get(0).getTitulo());
+    }
+
+    // ----- desafio-09: os testes do desafio-08 -----
+
+    @Test
+    void devolverItemNaoEmprestadoLancaExcecao() {
+        ItemNaoEmprestadoException erro = assertThrows(ItemNaoEmprestadoException.class,
+                () -> servico.devolver("O Cortico", LocalDate.of(2026, 10, 16)));
+
+        assertEquals("O Cortico nao esta emprestado (Disponivel)", erro.getMessage());
+    }
+
+    @Test
+    void cadastrarMatriculaDuplicadaLancaExcecao() {
+        IllegalArgumentException erro = assertThrows(IllegalArgumentException.class,
+                () -> servico.cadastrarUsuario("Outro Nome", "2026101",
+                        "Direito", "x@y"));
+
+        assertEquals("Matricula ja cadastrada: 2026101", erro.getMessage());
+        assertEquals(1, servico.quantidadeUsuarios());
+    }
+
+    @Test
+    void listarUsuariosDevolveEmOrdemAlfabetica() {
+        servico.cadastrarUsuario("Bruno Lima", "2026102", "Sistemas de Informacao", "b@x");
+        servico.cadastrarUsuario("Carla Mendes", "2026103", "Engenharia de Software", "c@x");
+
+        List<Usuario> usuarios = servico.listarUsuarios();
+
+        assertEquals("Ana Souza", usuarios.get(0).getNome());
+        assertEquals("Bruno Lima", usuarios.get(1).getNome());
+        assertEquals("Carla Mendes", usuarios.get(2).getNome());
     }
 }
